@@ -9,12 +9,16 @@ public class TransferFulus {
 
         // Thread 1: Menjumlahkan/ transfer fulus dari acc1 ke acc2
         Thread t1 = new Thread(() -> {
-            synchronized (acc1) { // Berikan komentar apa yang dilakukan pada blok ini?
-                System.out.println("Berikan pesan yang di cetak sebagai penanda thread ini sedang melakukan apa?");
-                try { Thread.sleep(100); } catch (Exception e) {} // Simulasi dengan memberikan jeda. Mengapa diperlukan Exception?
-
-                synchronized (acc2) { // Berikan komentar apa yang dilakukan pada blok ini?
-                    System.out.println("Berikan pesan yang di cetak sebagai penanda thread ini sedang melakukan apa?");
+            synchronized (acc1) { // lock acc1 agar tidak bisa di akses thread lain sampai proses dia selesai dulu
+                System.out
+                        .println("lock acc1");
+                try {
+                    Thread.sleep(100);
+                } catch (Exception e) {
+                } // diberikan jeda sleep untuk transisi ke method yg akan dilakukan selanjutnya
+                  // exception digunakan sebagai error handling, saat thread posisi sleep dia bisa diinterupt proses lain
+                synchronized (acc2) { // setelah itu baru lock acc 2 untuk di proses
+                    System.out.println("lock acc2 , transfer ke acc2\n");
                     acc2.balance += acc1.balance;
                 }
             }
@@ -22,15 +26,20 @@ public class TransferFulus {
 
         // Thread 2: Menjumlahkan/ transfer fulus dari acc2 ke acc1
         Thread t2 = new Thread(() -> {
-            synchronized (acc2) { // Berikan komentar apa yang dilakukan pada blok ini?
-                System.out.println("Berikan pesan yang di cetak sebagai penanda thread ini sedang melakukan apa?");
-                try { Thread.sleep(100); } catch (Exception e) {}
+            synchronized (acc1) { // lock acc1 dulu supaya dia menunggu sampai acc1 beres (ngantri dulu)
+                System.out
+                        .println("tunggu dan lock acc1");
+                try {
+                    Thread.sleep(100);
 
-                synchronized (acc1) { // Berikan komentar apa yang dilakukan pada blok ini?
-                    System.out.println("Berikan pesan yang di cetak sebagai penanda thread ini sedang melakukan apa?");
+                } catch (Exception e) {
+                };
+                synchronized (acc2) { // Baru lock acc2
+                    System.out.println("lock acc 2, transfer ke acc1\n");
                     acc1.balance += acc2.balance;
                 }
             }
+
         });
 
         t1.start();
